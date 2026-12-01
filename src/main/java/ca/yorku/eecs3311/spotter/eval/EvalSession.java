@@ -7,6 +7,7 @@ import java.io.PrintWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.function.Function;
 import java.util.function.UnaryOperator;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -30,6 +31,8 @@ import ca.yorku.eecs3311.spotter.agent
 import ca.yorku.eecs3311.spotter.agent
         .MemoryManager;
 import ca.yorku.eecs3311.spotter.agent
+        .ModelTier;
+import ca.yorku.eecs3311.spotter.agent
         .PromptBuilder;
 import ca.yorku.eecs3311.spotter.agent
         .ResponseParser;
@@ -45,6 +48,12 @@ import ca.yorku.eecs3311.spotter
         .infrastructure.persistence
         .SqliteMemoryRepository;
 
+import io.opentelemetry.api.OpenTelemetry;
+import io.opentelemetry.api.trace.Span;
+import io.opentelemetry.api.trace.StatusCode;
+import io.opentelemetry.api.trace.Tracer;
+import io.opentelemetry.context.Scope;
+
 /**
  * One coach conversation for one KUMA Case.
  *
@@ -57,6 +66,13 @@ import ca.yorku.eecs3311.spotter
  * serve() speaks the runner's protocol: one JSON
  * object per line in, one per line out with the
  * same id. Nothing else is ever written to out.
+ *
+ * Each Input gets its own EvalTrace from its otlp
+ * settings. The model and the four lookups are
+ * wrapped so every call and every tool run is a
+ * span under that Input's invoke_agent span, and
+ * telemetry_export_ok is true only when the
+ * export was confirmed.
  */
 public final class EvalSession
         implements AutoCloseable {
@@ -75,6 +91,14 @@ public final class EvalSession
     private final PromptBuilder prompts =
             new PromptBuilder();
     private final UnaryOperator<String> redact;
+    private final EvalTrace.Factory traces;
+
+    /** Where spans go; a no-op between Inputs. */
+    private Tracer tracer = NO_TRACE;
+
+    private static final Tracer NO_TRACE =
+        OpenTelemetry.noop()
+            .getTracer(EvalTrace.SCOPE);
 
     /**
      * Opens a session on a database file that is
@@ -89,16 +113,39 @@ public final class EvalSession
     public EvalSession(LLMClient model, Path file,
             LocalDate today,
             UnaryOperator<String> redact) {
+        this(model, file, today, redact,
+            null, EvalTrace::fromSettings);
+    }
+
+    /**
+     * As above, naming the provider's model for
+     * each tier in the model spans (the client's
+     * name when null) and choosing how each
+     * Input's trace is opened.
+     */
+    EvalSession(LLMClient model, Path file,
+            LocalDate today,
+            UnaryOperator<String> redact,
+            Function<ModelTier, String> modelNames,
+            EvalTrace.Factory traces) {
         if (model == null || file == null) {
             throw new IllegalArgumentException(
                 "A model and a database file are"
                 + " required");
         }
-        this.model = new CallWatch(model);
-        this.databaseFile = file;
         this.redact = redact == null
                 ? UnaryOperator.identity()
                 : redact;
+        this.traces = traces == null
+                ? EvalTrace::fromSettings
+                : traces;
+        this.model = new CallWatch(new TracedModel(
+            model,
+            modelNames == null
+                ? tier -> model.name()
+                : modelNames,
+            this.redact, () -> this.tracer));
+        this.databaseFile = file;
         Database database =
                 Database.atPath(file);
         this.controller =
@@ -114,10 +161,22 @@ public final class EvalSession
             LLMClient model,
             UnaryOperator<String> redact)
             throws IOException {
+        return open(model, redact, null,
+            EvalTrace::fromSettings);
+    }
+
+    /** As above, with model names and traces. */
+    static EvalSession open(
+            LLMClient model,
+            UnaryOperator<String> redact,
+            Function<ModelTier, String> modelNames,
+            EvalTrace.Factory traces)
+            throws IOException {
         Path file = Files.createTempFile(
                 "spotter-eval-", ".db");
         return new EvalSession(model, file,
-                LocalDate.now(), redact);
+                LocalDate.now(), redact,
+                modelNames, traces);
     }
 
     /**
@@ -139,6 +198,30 @@ public final class EvalSession
      *         call to the model itself failed
      */
     public String answer(String question) {
+        Span invocation = tracer
+            .spanBuilder("invoke_agent chat")
+            .startSpan();
+        invocation.setAttribute(
+            "gen_ai.operation.name",
+            "invoke_agent");
+        invocation.setAttribute(
+            "gen_ai.agent.name", "chat");
+        try (Scope ignored =
+                invocation.makeCurrent()) {
+            String answer = answerUntraced(question);
+            invocation.setStatus(StatusCode.OK);
+            return answer;
+        } catch (RuntimeException e) {
+            invocation.setAttribute("error.type",
+                e.getClass().getName());
+            invocation.setStatus(StatusCode.ERROR);
+            throw e;
+        } finally {
+            invocation.end();
+        }
+    }
+
+    private String answerUntraced(String question) {
         history.said(question);
         model.reset();
 
@@ -155,7 +238,9 @@ public final class EvalSession
             controller.foods(),
             new ResponseParser(
                 controller.catalog(),
-                controller.foods()));
+                controller.foods()),
+            tool -> new TracedTool(tool,
+                () -> this.tracer, redact));
 
         AgentResult<ChatReply> result =
                 agent.run();
@@ -200,17 +285,40 @@ public final class EvalSession
                     return EXIT_FAILED;
                 }
 
-                // Scrubbed too: a failure reason can
-                // carry text from the model's error.
-                String output =
-                        redact.apply(answer(input));
+                String output;
+                boolean exported = false;
+                try (EvalTrace trace = openTrace(
+                        request.get("otlp"), err)) {
+                    tracer = trace == null
+                        ? NO_TRACE : trace.tracer();
+                    try {
+                        // Scrubbed too: a failure
+                        // reason can carry text from
+                        // the model's error.
+                        output = redact.apply(
+                            answer(input));
+                    } finally {
+                        tracer = NO_TRACE;
+                    }
+                    if (trace != null) {
+                        try {
+                            trace.requireDelivered();
+                            exported = true;
+                        } catch (RuntimeException e) {
+                            err.println("Trace export"
+                                + " incomplete;"
+                                + " returning the"
+                                + " actual answer.");
+                        }
+                    }
+                }
 
                 ObjectNode response =
                         json.createObjectNode();
                 response.put("id", id);
                 response.put("output", output);
                 response.put("telemetry_export_ok",
-                        false);
+                        exported);
                 out.println(
                     json.writeValueAsString(response));
                 out.flush();
@@ -236,6 +344,22 @@ public final class EvalSession
                     e.getClass().getSimpleName()
                     + ": " + e.getMessage()));
             return EXIT_FAILED;
+        }
+    }
+
+    /**
+     * The trace for one Input, or null when its
+     * settings cannot be used. The answer is still
+     * given; it is reported as not exported.
+     */
+    private EvalTrace openTrace(JsonNode settings,
+                                PrintStream err) {
+        try {
+            return traces.open(settings);
+        } catch (RuntimeException e) {
+            err.println("No Trace for this Input: "
+                + redact.apply(e.getMessage()));
+            return null;
         }
     }
 

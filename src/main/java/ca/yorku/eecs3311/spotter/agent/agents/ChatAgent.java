@@ -3,6 +3,7 @@ package ca.yorku.eecs3311.spotter.agent.agents;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.UnaryOperator;
 
 import ca.yorku.eecs3311.spotter.agent
         .CoachAgent;
@@ -16,6 +17,7 @@ import ca.yorku.eecs3311.spotter.agent
         .PromptBuilder;
 import ca.yorku.eecs3311.spotter.agent
         .ResponseParser;
+import ca.yorku.eecs3311.spotter.agent.Tool;
 import ca.yorku.eecs3311.spotter.agent
         .ToolManager;
 import ca.yorku.eecs3311.spotter.agent.tools
@@ -88,6 +90,7 @@ public final class ChatAgent
     private final StrengthAnalytics analytics =
             new StrengthAnalytics();
     private final ResponseParser parser;
+    private final UnaryOperator<Tool> toolWrapper;
 
     public ChatAgent(
             LLMClient model,
@@ -101,6 +104,36 @@ public final class ChatAgent
             List<RecoveryDay> readings,
             FoodCatalog foods,
             ResponseParser parser) {
+        this(model, prompts, question, history,
+            memory, profile, block, training,
+            readings, foods, parser,
+            UnaryOperator.identity());
+    }
+
+    /**
+     * As above, with every lookup passed through
+     * toolWrapper before it is offered.
+     *
+     * The tools are built from data only this
+     * agent holds, so a caller that needs to
+     * observe them (the evaluation session
+     * records each lookup it runs) cannot wrap
+     * them from outside. The wrapper must return
+     * a tool with the same name and behaviour.
+     */
+    public ChatAgent(
+            LLMClient model,
+            PromptBuilder prompts,
+            String question,
+            ConversationHistory history,
+            MemoryManager memory,
+            LifterProfile profile,
+            TrainingBlock block,
+            List<WorkoutSession> training,
+            List<RecoveryDay> readings,
+            FoodCatalog foods,
+            ResponseParser parser,
+            UnaryOperator<Tool> toolWrapper) {
         super(model, prompts);
         if (question == null
                 || question.isBlank()) {
@@ -128,6 +161,9 @@ public final class ChatAgent
                 : List.copyOf(readings);
         this.foods = foods;
         this.parser = parser;
+        this.toolWrapper = toolWrapper == null
+                ? UnaryOperator.identity()
+                : toolWrapper;
     }
 
     @Override
@@ -248,18 +284,22 @@ public final class ChatAgent
     @Override
     protected ToolManager createToolset() {
         ToolManager tools = new ToolManager()
-            .register(new AnalyticsTool(
-                    analytics, training))
-            .register(new RecoveryLookupTool(
+            .register(toolWrapper.apply(
+                new AnalyticsTool(
+                    analytics, training)))
+            .register(toolWrapper.apply(
+                new RecoveryLookupTool(
                     readings,
-                    new RecoveryRuleEngine()))
-            .register(new PlanLookupTool(block,
-                    LocalDate.now()));
+                    new RecoveryRuleEngine())))
+            .register(toolWrapper.apply(
+                new PlanLookupTool(block,
+                    LocalDate.now())));
         if (foods != null) {
-            tools.register(new FoodDBTool(foods,
-                profile == null
-                    ? null
-                    : profile.diet()));
+            tools.register(toolWrapper.apply(
+                new FoodDBTool(foods,
+                    profile == null
+                        ? null
+                        : profile.diet())));
         }
         return tools;
     }

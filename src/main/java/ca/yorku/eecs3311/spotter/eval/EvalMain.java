@@ -14,6 +14,7 @@ import java.util.function.UnaryOperator;
 import ca.yorku.eecs3311.spotter.agent
         .ClaudeClient;
 import ca.yorku.eecs3311.spotter.agent.LLMClient;
+import ca.yorku.eecs3311.spotter.agent.ModelTier;
 import ca.yorku.eecs3311.spotter
         .infrastructure.config.SpotterConfig;
 
@@ -80,6 +81,18 @@ public final class EvalMain {
                    InputStream in,
                    OutputStream out,
                    PrintStream err) {
+        return run(args, config, models,
+            EvalTrace::fromSettings, in, out, err);
+    }
+
+    /** As above, choosing how traces are opened. */
+    static int run(String[] args,
+                   SpotterConfig config,
+                   ModelFactory models,
+                   EvalTrace.Factory traces,
+                   InputStream in,
+                   OutputStream out,
+                   PrintStream err) {
         if (args == null || args.length != 1
                 || !FLAG.equals(args[0])) {
             err.println("Usage: java -jar"
@@ -98,7 +111,11 @@ public final class EvalMain {
         UnaryOperator<String> redact =
                 redactor(config.requireApiKey());
         try (EvalSession session = EvalSession.open(
-                models.create(config), redact)) {
+                models.create(config), redact,
+                tier -> tier == ModelTier.REASONING
+                    ? config.reasoningModel()
+                    : config.model(),
+                traces)) {
             BufferedReader reader =
                 new BufferedReader(
                     new InputStreamReader(in,
