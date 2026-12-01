@@ -5,6 +5,8 @@ import java.io.PrintWriter;
 import java.util.List;
 import java.util.concurrent.Callable;
 
+import ca.yorku.eecs3311.spotter.eval.EvalMain;
+
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
 
@@ -98,6 +100,14 @@ public final class CoachCLI
     }
 
     public static void main(String[] args) {
+        // The KUMA evaluator starts the jar with
+        // this flag. It is handled before picocli,
+        // which would reject it as unknown.
+        if (args.length > 0
+                && EvalMain.FLAG.equals(args[0])) {
+            EvalMain.main(args);
+            return;
+        }
         System.exit(new CoachCLI()
                 .run(List.of(args)));
     }
