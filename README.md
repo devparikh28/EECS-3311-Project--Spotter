@@ -12,7 +12,7 @@ The principle the design rests on is that the model proposes and deterministic c
 |---|---|---|---|
 | Stage 1 | Design: features, class diagram, use cases, sequence diagrams | [Stage 1 report](docs/Spotter_Stage1_Report.md) | Complete, submitted |
 | Stage 2 | Implementation of all 14 features, 4 new features and 8 design patterns, 510 tests | [Stage 2 report](docs/Spotter_Stage2_Report.md), [PDF](stage2-report.pdf) | Complete |
-| Stage 3 | Testing with KUMA agent testing | Not yet written | Not started. The `--json` output the harness drives is in place |
+| Stage 3 | AI human collaborative testing and agent validation with KUMA | In progress | In progress. Evaluation entry point, tests and local preflight are done; see Stage 3 below |
 
 **Student:** Dev Parikh, 219957794
 
@@ -157,6 +157,78 @@ java -jar target/spotter.jar ask --input task.txt --demo --trace
 ```
 
 For Stage 3, a harness can call `java -jar target/spotter.jar ask --input task.txt --json` and read the single JSON object from standard output.
+
+## Stage 3: KUMA evaluation
+
+Stage 3 tests the coach agent (feature F11, the Ask coach chat) with deterministic JUnit tests and with KUMA, a hosted service that generates cases, runs them against the agent in a container and judges the results. The agent is described to KUMA in [kuma/requirement.md](kuma/requirement.md), which lists the behavioural requirements BR-01 to BR-10 and the Strategy Group used.
+
+### What is in the repository for Stage 3
+
+| Path | Purpose |
+|---|---|
+| `src/main/java/ca/yorku/eecs3311/spotter/eval/` | The evaluation entry point (`EvalMain`, `EvalSession`, `EvalSeed`) and the trace capture (`EvalTrace`, `TracedModel`, `TracedTool`) |
+| `src/test/java/ca/yorku/eecs3311/spotter/eval/` | JUnit tests for the entry point, the seed and the trace capture |
+| `kuma/requirement.md` | The agent profile KUMA reads: scenario, behaviours to test, limits |
+| `kuma/Dockerfile`, `kuma/.dockerignore` | The course template Dockerfile with the base image changed to Java 21 |
+
+The entry point starts with `java -jar my-agent.jar --eval-session`. It builds one session (a fresh temporary database seeded with the sample lifter, one conversation and one memory), then reads one JSON line per Input on standard input and writes one JSON line per answer on standard output. Diagnostics go to standard error. The model key is read only from the `LLM_API_KEY` environment variable, a `.env` file is ignored, and the key is replaced by `[redacted]` in anything written out. With no key the process exits with code 3, and if the model cannot be reached it exits with code 1.
+
+### Build and run the tests
+
+```
+env -u LLM_API_KEY mvn clean package
+```
+
+This runs all the tests and builds `target/spotter.jar`. The tests expect no key in the environment, which is why the variable is removed for this command.
+
+### Build the evaluation image
+
+The KUMA course kit (`course-demo`) supplies `evaluate.py`, `preflight.py` and `java_session.py`, which are used unchanged. From the `course-demo` folder:
+
+```
+cp ../spotter/target/spotter.jar my-agent.jar
+cp ../spotter/kuma/requirement.md .
+cp ../spotter/kuma/Dockerfile .
+docker build -t java-agent-eval:course .
+```
+
+### Local preflight (no KUMA key needed)
+
+Preflight runs the real agent with the real model on your own questions. The second question depends on the first, which checks that the session keeps its state. The key is passed to Docker by name only.
+
+```
+export LLM_API_KEY=your_model_key
+export PREFLIGHT_INPUTS='[
+"What is my estimated squat max?",
+"How does my deadlift compare to that?"]'
+mkdir -p results
+docker run --rm \
+  -e LLM_API_KEY -e PREFLIGHT_INPUTS \
+  --mount "type=bind,source=$PWD/results,target=/results" \
+  java-agent-eval:course python preflight.py
+```
+
+A pass ends with `Preflight: execution PASS; 2 Inputs in one Java session`. The note `trace_attribute_not_allowlisted` is expected, because the receiver drops extra metadata.
+
+### Official KUMA evaluation
+
+Each Docker run is one Case, so the evaluation is repeated once per Case. Create a KUMA key in the KUMA account under API keys, with SDK access, Generate cases and Run evaluations enabled. Enter it in the terminal only, then run:
+
+```
+read -rsp 'KUMA API key: ' KUMA_API_KEY; echo
+export KUMA_API_KEY
+export KUMA_MAX_STEPS=3
+docker run --rm \
+  -e LLM_API_KEY -e KUMA_API_KEY \
+  -e KUMA_MAX_STEPS \
+  --mount "type=bind,source=$PWD/results,target=/results" \
+  java-agent-eval:course
+unset KUMA_API_KEY
+```
+
+`KUMA_MAX_STEPS` sets how many Inputs one Case may use (the runner accepts 1 to 10, default 3).
+
+Check that the console reports `Run state: report_ready`. Each run saves `results/run_<id>-case.json` and `results/run_<id>.json`, and the run folders under `results/.kuma/`. Never commit either key. Only redacted evidence is stored in the repository.
 
 ## How the AI is used (and kept honest)
 
