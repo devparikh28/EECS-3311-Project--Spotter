@@ -26,6 +26,8 @@
     <jackson.version>2.17.2</jackson.version>
     <langchain4j.version>0.35.0</langchain4j.version>
     <junit.version>5.10.3</junit.version>
+    <!-- Filled in by JaCoCo when it runs -->
+    <argLine></argLine>
     <mockito.version>5.12.0</mockito.version>
     <assertj.version>3.26.3</assertj.version>
 
@@ -148,8 +150,32 @@
             keep working when the warning becomes
             an error.
           -->
-          <argLine>--enable-native-access=ALL-UNNAMED</argLine>
+          <argLine>@{argLine} --enable-native-access=ALL-UNNAMED</argLine>
         </configuration>
+      </plugin>
+
+      <!--
+        Test coverage. mvn test writes the report
+        to target/site/jacoco/index.html
+      -->
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <version>0.8.12</version>
+        <executions>
+          <execution>
+            <goals>
+              <goal>prepare-agent</goal>
+            </goals>
+          </execution>
+          <execution>
+            <id>report</id>
+            <phase>test</phase>
+            <goals>
+              <goal>report</goal>
+            </goals>
+          </execution>
+        </executions>
       </plugin>
 
       <!-- mvn javafx:run starts the dashboard -->
