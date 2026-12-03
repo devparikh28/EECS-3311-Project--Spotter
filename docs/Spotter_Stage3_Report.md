@@ -4,7 +4,6 @@ EECS 3311 Software Design, Fall 2026. Student: Dev Parikh, 219957794.
 
 Repository: https://github.com/devparikh28/EECS-3311-Project--Spotter
 
-> DRAFT. Sections 1 to 5 are written. Still to do: tag the final commit `stage3-final` and export the PDF.
 
 ---
 
