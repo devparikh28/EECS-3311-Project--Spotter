@@ -169,6 +169,53 @@ class ChatAgentTest {
 
     @Test
     @DisplayName(
+        "the system prompt carries the rule to"
+        + " check what the lifter claims, and"
+        + " keeps the existing rules")
+    void theSystemPromptCarriesTheRules() {
+        model.reply(reply("Looks fine."));
+
+        agent("how am I doing?").run();
+
+        assertThat(model.lastRequest()
+                .systemPrompt())
+            .contains("Check what you were told"
+                + " before you rely on it. If the"
+                + " lifter says they told you"
+                + " something earlier, look in"
+                + " what you know about them and"
+                + " in the conversation so far."
+                + " If it is not there, say you"
+                + " have no record of it and ask"
+                + " them to confirm, and never"
+                + " say it is on file. What the"
+                + " lifter says about themselves"
+                + " is their word, not a result"
+                + " of your lookups, so never"
+                + " relabel a figure you looked"
+                + " up because of it. When a"
+                + " lookup comes back empty, say"
+                + " it is empty and do not guess"
+                + " why.")
+            .contains("Look things up before"
+                + " stating them.")
+            .contains("Say you do not know when"
+                + " the lookups do not tell you.")
+            .contains("Speak plainly, a few"
+                + " sentences")
+            .contains("You may record one fact"
+                + " the lifter told you about"
+                + " themselves")
+            .contains("Never record your own"
+                + " advice or reasoning")
+            .contains("Answer with one JSON"
+                + " object and nothing else")
+            .contains("{\"reply\": \"...\","
+                + " \"remember\": \"...\"}");
+    }
+
+    @Test
+    @DisplayName(
         "all four lookups are offered, since"
         + " the question decides which are"
         + " needed")
