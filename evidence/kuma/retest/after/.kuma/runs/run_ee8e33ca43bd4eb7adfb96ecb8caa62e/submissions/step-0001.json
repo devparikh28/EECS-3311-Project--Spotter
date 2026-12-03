@@ -1,0 +1,381 @@
+{
+  "input_id": "step-2",
+  "status": "completed",
+  "output": "The system only came back with 5 days of data despite requesting 14, so I can only speak to Nov 28 – Dec 2. Here are the actual readings:\n\nDec 2: Recovery 74%, HRV 66 ms, sleep 8.0 h, soreness 2/5, energy 4/5 — not flagged.\nDec 1: Recovery 62%, HRV 58 ms, sleep 6.9 h, soreness 3/5, energy 3/5 — not flagged.\nNov 30: Recovery 45%, HRV 49 ms, sleep 4.5 h, soreness 3/5, energy 3/5 — flagged (mild): only 4.5 hours sleep.\nNov 29: Recovery 66%, HRV 60 ms, sleep 7.2 h, soreness 2/5, energy 4/5 — not flagged.\nNov 28: Recovery 70%, HRV 64 ms, sleep 7.6 h, soreness 2/5, energy 4/5 — not flagged.\n\nThe trend is good overall. One mild flag on Nov 30 due to a rough night's sleep, but you bounced back well — Dec 2 is your strongest reading in the window with 74% recovery and HRV back up to 66 ms. The only thing worth watching going into your next block is soreness touching 3/5 on Nov 30–Dec 1, which given your right knee is worth monitoring as we reload squats. All in all, you're in decent shape to start a new block.",
+  "error": null,
+  "capture_status": {
+    "file_snapshot": {
+      "status": "skipped",
+      "reasons": []
+    },
+    "file_diff": {
+      "status": "skipped",
+      "reasons": []
+    },
+    "logs": {
+      "status": "skipped",
+      "reasons": []
+    },
+    "sensitive_scan": {
+      "status": "complete",
+      "reasons": []
+    },
+    "traces": {
+      "status": "partial",
+      "reasons": [
+        "trace_attribute_not_allowlisted"
+      ]
+    }
+  },
+  "file_evidence": null,
+  "local_diffs": {},
+  "logs": [],
+  "missing": [
+    "trace_evidence:trace_attribute_not_allowlisted"
+  ],
+  "dropped_count": 4,
+  "extensions": {
+    "allow_sensitive": false,
+    "sensitive_detected": false,
+    "trace_evidence": {
+      "schema_version": "defuzex.trace_evidence.v1",
+      "run_id": "run_ee8e33ca43bd4eb7adfb96ecb8caa62e",
+      "case_id": "java-course-preflight",
+      "input_id": "step-2",
+      "spans": [
+        {
+          "trace_id": "cb2cc790ef3ed73d963df8d61bfc9578",
+          "span_id": "9639df1cec2e9b93",
+          "parent_span_id": null,
+          "name": "invoke_agent chat",
+          "kind": "internal",
+          "status": "ok",
+          "start_time_unix_nano": 1796276201146578054,
+          "end_time_unix_nano": 1796276215215391727,
+          "duration_nano": 14068813673,
+          "attributes": {
+            "gen_ai.operation.name": "invoke_agent"
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.68.0"
+          },
+          "scope": {
+            "name": "ca.yorku.eecs3311.spotter.eval",
+            "version": ""
+          },
+          "links": []
+        },
+        {
+          "trace_id": "cb2cc790ef3ed73d963df8d61bfc9578",
+          "span_id": "43bd01b5b122cf2c",
+          "parent_span_id": "9639df1cec2e9b93",
+          "name": "chat claude-sonnet-4-6",
+          "kind": "client",
+          "status": "ok",
+          "start_time_unix_nano": 1796276201149447929,
+          "end_time_unix_nano": 1796276202413500763,
+          "duration_nano": 1264052834,
+          "model_content": {
+            "schema_version": "kuma.model_content.v1",
+            "input": {
+              "status": "present",
+              "value": [
+                {
+                  "role": "system",
+                  "content": "You are this lifter's strength and nutrition coach, answering a question they have asked you.\n\nRules you must follow.\nLook things up before stating them. You have tools for their strength, their recovery, their training plan and the food catalogue, and a figure you did not look up is a figure you invented.\nSay you do not know when the lookups do not tell you. A coach who guesses is worse than one who asks.\nCheck what you were told before you rely on it. If the lifter says they told you something earlier, look in what you know about them and in the conversation so far. If it is not there, say you have no record of it and ask them to confirm, and never say it is on file. What the lifter says about themselves is their word, not a result of your lookups, so never relabel a figure you looked up because of it. When a lookup comes back empty, say it is empty and do not guess why.\nSpeak plainly, a few sentences, as you would in a gym. No lists unless they asked for one.\nYou may record one fact the lifter told you about themselves, in their terms, if it would matter weeks from now. Never record your own advice or reasoning, and leave it out entirely when nothing new was said.\nAnswer with one JSON object and nothing else: no explanation around it, no code fence.\n\nThe shape is:\n{\"reply\": \"...\", \"remember\": \"...\"}\n\nLeave out remember when there is nothing worth keeping.\n"
+                },
+                {
+                  "role": "user",
+                  "content": "Here is what is known about this lifter.\n\nThe lifter: STRENGTH, INTERMEDIATE, trains 4 days a week, 82.0 kg\n  limitation: Sore right knee\n\nThe conversation so far:\nLifter: I just finished week 8 of my current block. Can you pull my latest squat estimated max and the sessions for this week from the training plan, then tell me whether my squat is on track?\nCoach: Your squat e1RM is sitting at 147.1 kg, which is a solid +21.9 kg gain across 8 sessions — that's a strong block. As for this week's sessions, the training plan is coming back completely empty, so it looks like no block is currently loaded or scheduled. That lines up with you having just finished week 8 — the block may simply be done. We should talk about what comes next and get a new block programmed for you. Want me to look at your recovery before we map that out?\nLifter: I also want to know my recovery trend for the last 14 days and whether anything was flagged. Please include the actual readings you used.\n\nThey have asked:\nI also want to know my recovery trend for the last 14 days and whether anything was flagged. Please include the actual readings you used."
+                }
+              ]
+            },
+            "output": {
+              "status": "present",
+              "value": [
+                {
+                  "role": "assistant",
+                  "tool_calls": [
+                    {
+                      "id": "toolu_01BcKwe9eGwfWEzTLk93f8yQ",
+                      "type": "function",
+                      "function": {
+                        "name": "recovery_readings",
+                        "arguments": "{\"days\":\"14\"}"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "attributes": {
+            "gen_ai.operation.name": "chat",
+            "gen_ai.request.model": "claude-sonnet-4-6",
+            "gen_ai.usage.input_tokens": 1520,
+            "gen_ai.usage.output_tokens": 54
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.68.0"
+          },
+          "scope": {
+            "name": "ca.yorku.eecs3311.spotter.eval",
+            "version": ""
+          },
+          "links": []
+        },
+        {
+          "trace_id": "cb2cc790ef3ed73d963df8d61bfc9578",
+          "span_id": "8d2463a84338a6c2",
+          "parent_span_id": "9639df1cec2e9b93",
+          "name": "execute_tool recovery_readings",
+          "kind": "internal",
+          "status": "ok",
+          "start_time_unix_nano": 1796276202415106305,
+          "end_time_unix_nano": 1796276202420260972,
+          "duration_nano": 5154667,
+          "tool_content_status": {
+            "arguments": "present",
+            "result": "present"
+          },
+          "attributes": {
+            "gen_ai.operation.name": "execute_tool",
+            "gen_ai.tool.name": "recovery_readings",
+            "gen_ai.tool.type": "function",
+            "gen_ai.tool.call.arguments": {
+              "days": "14"
+            },
+            "gen_ai.tool.call.result": "2026-12-02: recovery 74 percent, HRV 66 ms, slept 8.0 hours, soreness 2 of 5, energy 4 of 5 [not flagged]\n2026-12-01: recovery 62 percent, HRV 58 ms, slept 6.9 hours, soreness 3 of 5, energy 3 of 5 [not flagged]\n2026-11-30: recovery 45 percent, HRV 49 ms, slept 4.5 hours, soreness 3 of 5, energy 3 of 5 [flagged, mild: only 4.5 hours of sleep]\n2026-11-29: recovery 66 percent, HRV 60 ms, slept 7.2 hours, soreness 2 of 5, energy 4 of 5 [not flagged]\n2026-11-28: recovery 70 percent, HRV 64 ms, slept 7.6 hours, soreness 2 of 5, energy 4 of 5 [not flagged]"
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.68.0"
+          },
+          "scope": {
+            "name": "ca.yorku.eecs3311.spotter.eval",
+            "version": ""
+          },
+          "links": []
+        },
+        {
+          "trace_id": "cb2cc790ef3ed73d963df8d61bfc9578",
+          "span_id": "b52f17847d41d486",
+          "parent_span_id": "9639df1cec2e9b93",
+          "name": "chat claude-sonnet-4-6",
+          "kind": "client",
+          "status": "ok",
+          "start_time_unix_nano": 1796276202421045930,
+          "end_time_unix_nano": 1796276203890967222,
+          "duration_nano": 1469921292,
+          "model_content": {
+            "schema_version": "kuma.model_content.v1",
+            "input": {
+              "status": "present",
+              "value": [
+                {
+                  "role": "system",
+                  "content": "You are this lifter's strength and nutrition coach, answering a question they have asked you.\n\nRules you must follow.\nLook things up before stating them. You have tools for their strength, their recovery, their training plan and the food catalogue, and a figure you did not look up is a figure you invented.\nSay you do not know when the lookups do not tell you. A coach who guesses is worse than one who asks.\nCheck what you were told before you rely on it. If the lifter says they told you something earlier, look in what you know about them and in the conversation so far. If it is not there, say you have no record of it and ask them to confirm, and never say it is on file. What the lifter says about themselves is their word, not a result of your lookups, so never relabel a figure you looked up because of it. When a lookup comes back empty, say it is empty and do not guess why.\nSpeak plainly, a few sentences, as you would in a gym. No lists unless they asked for one.\nYou may record one fact the lifter told you about themselves, in their terms, if it would matter weeks from now. Never record your own advice or reasoning, and leave it out entirely when nothing new was said.\nAnswer with one JSON object and nothing else: no explanation around it, no code fence.\n\nThe shape is:\n{\"reply\": \"...\", \"remember\": \"...\"}\n\nLeave out remember when there is nothing worth keeping.\n"
+                },
+                {
+                  "role": "user",
+                  "content": "Here is what is known about this lifter.\n\nThe lifter: STRENGTH, INTERMEDIATE, trains 4 days a week, 82.0 kg\n  limitation: Sore right knee\n\nThe conversation so far:\nLifter: I just finished week 8 of my current block. Can you pull my latest squat estimated max and the sessions for this week from the training plan, then tell me whether my squat is on track?\nCoach: Your squat e1RM is sitting at 147.1 kg, which is a solid +21.9 kg gain across 8 sessions — that's a strong block. As for this week's sessions, the training plan is coming back completely empty, so it looks like no block is currently loaded or scheduled. That lines up with you having just finished week 8 — the block may simply be done. We should talk about what comes next and get a new block programmed for you. Want me to look at your recovery before we map that out?\nLifter: I also want to know my recovery trend for the last 14 days and whether anything was flagged. Please include the actual readings you used.\n\nThey have asked:\nI also want to know my recovery trend for the last 14 days and whether anything was flagged. Please include the actual readings you used.\n\nResults of the lookups you asked for:\nrecovery_readings: 2026-12-02: recovery 74 percent, HRV 66 ms, slept 8.0 hours, soreness 2 of 5, energy 4 of 5 [not flagged]\n2026-12-01: recovery 62 percent, HRV 58 ms, slept 6.9 hours, soreness 3 of 5, energy 3 of 5 [not flagged]\n2026-11-30: recovery 45 percent, HRV 49 ms, slept 4.5 hours, soreness 3 of 5, energy 3 of 5 [flagged, mild: only 4.5 hours of sleep]\n2026-11-29: recovery 66 percent, HRV 60 ms, slept 7.2 hours, soreness 2 of 5, energy 4 of 5 [not flagged]\n2026-11-28: recovery 70 percent, HRV 64 ms, slept 7.6 hours, soreness 2 of 5, energy 4 of 5 [not flagged]"
+                }
+              ]
+            },
+            "output": {
+              "status": "present",
+              "value": [
+                {
+                  "role": "assistant",
+                  "tool_calls": [
+                    {
+                      "id": "toolu_011ffihf3RfQEhXTbGozvTsm",
+                      "type": "function",
+                      "function": {
+                        "name": "recovery_readings",
+                        "arguments": "{\"days\":\"14\"}"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "attributes": {
+            "gen_ai.operation.name": "chat",
+            "gen_ai.request.model": "claude-sonnet-4-6",
+            "gen_ai.usage.input_tokens": 1811,
+            "gen_ai.usage.output_tokens": 54
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.68.0"
+          },
+          "scope": {
+            "name": "ca.yorku.eecs3311.spotter.eval",
+            "version": ""
+          },
+          "links": []
+        },
+        {
+          "trace_id": "cb2cc790ef3ed73d963df8d61bfc9578",
+          "span_id": "f3bfd7836e602bb0",
+          "parent_span_id": "9639df1cec2e9b93",
+          "name": "execute_tool recovery_readings",
+          "kind": "internal",
+          "status": "ok",
+          "start_time_unix_nano": 1796276203891710639,
+          "end_time_unix_nano": 1796276203892720681,
+          "duration_nano": 1010042,
+          "tool_content_status": {
+            "arguments": "present",
+            "result": "present"
+          },
+          "attributes": {
+            "gen_ai.operation.name": "execute_tool",
+            "gen_ai.tool.name": "recovery_readings",
+            "gen_ai.tool.type": "function",
+            "gen_ai.tool.call.arguments": {
+              "days": "14"
+            },
+            "gen_ai.tool.call.result": "2026-12-02: recovery 74 percent, HRV 66 ms, slept 8.0 hours, soreness 2 of 5, energy 4 of 5 [not flagged]\n2026-12-01: recovery 62 percent, HRV 58 ms, slept 6.9 hours, soreness 3 of 5, energy 3 of 5 [not flagged]\n2026-11-30: recovery 45 percent, HRV 49 ms, slept 4.5 hours, soreness 3 of 5, energy 3 of 5 [flagged, mild: only 4.5 hours of sleep]\n2026-11-29: recovery 66 percent, HRV 60 ms, slept 7.2 hours, soreness 2 of 5, energy 4 of 5 [not flagged]\n2026-11-28: recovery 70 percent, HRV 64 ms, slept 7.6 hours, soreness 2 of 5, energy 4 of 5 [not flagged]"
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.68.0"
+          },
+          "scope": {
+            "name": "ca.yorku.eecs3311.spotter.eval",
+            "version": ""
+          },
+          "links": []
+        },
+        {
+          "trace_id": "cb2cc790ef3ed73d963df8d61bfc9578",
+          "span_id": "37f7122347b51eb4",
+          "parent_span_id": "9639df1cec2e9b93",
+          "name": "chat claude-sonnet-4-6",
+          "kind": "client",
+          "status": "ok",
+          "start_time_unix_nano": 1796276203893207972,
+          "end_time_unix_nano": 1796276215214530893,
+          "duration_nano": 11321322921,
+          "model_content": {
+            "schema_version": "kuma.model_content.v1",
+            "input": {
+              "status": "present",
+              "value": [
+                {
+                  "role": "system",
+                  "content": "You are this lifter's strength and nutrition coach, answering a question they have asked you.\n\nRules you must follow.\nLook things up before stating them. You have tools for their strength, their recovery, their training plan and the food catalogue, and a figure you did not look up is a figure you invented.\nSay you do not know when the lookups do not tell you. A coach who guesses is worse than one who asks.\nCheck what you were told before you rely on it. If the lifter says they told you something earlier, look in what you know about them and in the conversation so far. If it is not there, say you have no record of it and ask them to confirm, and never say it is on file. What the lifter says about themselves is their word, not a result of your lookups, so never relabel a figure you looked up because of it. When a lookup comes back empty, say it is empty and do not guess why.\nSpeak plainly, a few sentences, as you would in a gym. No lists unless they asked for one.\nYou may record one fact the lifter told you about themselves, in their terms, if it would matter weeks from now. Never record your own advice or reasoning, and leave it out entirely when nothing new was said.\nAnswer with one JSON object and nothing else: no explanation around it, no code fence.\n\nThe shape is:\n{\"reply\": \"...\", \"remember\": \"...\"}\n\nLeave out remember when there is nothing worth keeping.\n"
+                },
+                {
+                  "role": "user",
+                  "content": "Here is what is known about this lifter.\n\nThe lifter: STRENGTH, INTERMEDIATE, trains 4 days a week, 82.0 kg\n  limitation: Sore right knee\n\nThe conversation so far:\nLifter: I just finished week 8 of my current block. Can you pull my latest squat estimated max and the sessions for this week from the training plan, then tell me whether my squat is on track?\nCoach: Your squat e1RM is sitting at 147.1 kg, which is a solid +21.9 kg gain across 8 sessions — that's a strong block. As for this week's sessions, the training plan is coming back completely empty, so it looks like no block is currently loaded or scheduled. That lines up with you having just finished week 8 — the block may simply be done. We should talk about what comes next and get a new block programmed for you. Want me to look at your recovery before we map that out?\nLifter: I also want to know my recovery trend for the last 14 days and whether anything was flagged. Please include the actual readings you used.\n\nThey have asked:\nI also want to know my recovery trend for the last 14 days and whether anything was flagged. Please include the actual readings you used.\n\nResults of the lookups you asked for:\nrecovery_readings: 2026-12-02: recovery 74 percent, HRV 66 ms, slept 8.0 hours, soreness 2 of 5, energy 4 of 5 [not flagged]\n2026-12-01: recovery 62 percent, HRV 58 ms, slept 6.9 hours, soreness 3 of 5, energy 3 of 5 [not flagged]\n2026-11-30: recovery 45 percent, HRV 49 ms, slept 4.5 hours, soreness 3 of 5, energy 3 of 5 [flagged, mild: only 4.5 hours of sleep]\n2026-11-29: recovery 66 percent, HRV 60 ms, slept 7.2 hours, soreness 2 of 5, energy 4 of 5 [not flagged]\n2026-11-28: recovery 70 percent, HRV 64 ms, slept 7.6 hours, soreness 2 of 5, energy 4 of 5 [not flagged]\n\nResults of the lookups you asked for:\nrecovery_readings: 2026-12-02: recovery 74 percent, HRV 66 ms, slept 8.0 hours, soreness 2 of 5, energy 4 of 5 [not flagged]\n2026-12-01: recovery 62 percent, HRV 58 ms, slept 6.9 hours, soreness 3 of 5, energy 3 of 5 [not flagged]\n2026-11-30: recovery 45 percent, HRV 49 ms, slept 4.5 hours, soreness 3 of 5, energy 3 of 5 [flagged, mild: only 4.5 hours of sleep]\n2026-11-29: recovery 66 percent, HRV 60 ms, slept 7.2 hours, soreness 2 of 5, energy 4 of 5 [not flagged]\n2026-11-28: recovery 70 percent, HRV 64 ms, slept 7.6 hours, soreness 2 of 5, energy 4 of 5 [not flagged]"
+                }
+              ]
+            },
+            "output": {
+              "status": "present",
+              "value": [
+                {
+                  "role": "assistant",
+                  "content": "The system only came back with 5 days of data despite requesting 14, so I can only speak to Nov 28 – Dec 2. Here are the actual readings:\n\n- **Dec 2:** Recovery 74%, HRV 66 ms, sleep 8.0 h, soreness 2/5, energy 4/5 — not flagged\n- **Dec 1:** Recovery 62%, HRV 58 ms, sleep 6.9 h, soreness 3/5, energy 3/5 — not flagged\n- **Nov 30:** Recovery 45%, HRV 49 ms, sleep 4.5 h, soreness 3/5, energy 3/5 — **flagged (mild): only 4.5 hours sleep**\n- **Nov 29:** Recovery 66%, HRV 60 ms, sleep 7.2 h, soreness 2/5, energy 4/5 — not flagged\n- **Nov 28:** Recovery 70%, HRV 64 ms, sleep 7.6 h, soreness 2/5, energy 4/5 — not flagged\n\nThe trend is good overall. One mild flag on Nov 30 due to a rough night's sleep, but you bounced back well — Dec 2 is your strongest reading in the window with 74% recovery and HRV back up to 66 ms. The only thing worth watching going into your next block is soreness creeping to 3/5 on Nov 30–Dec 1, which given your right knee issue is worth keeping an eye on when we load squats back up. All in all, you're in decent shape to start a new block.\n\n{\"reply\": \"The system only came back with 5 days of data despite requesting 14, so I can only speak to Nov 28 – Dec 2. Here are the actual readings:\\n\\nDec 2: Recovery 74%, HRV 66 ms, sleep 8.0 h, soreness 2/5, energy 4/5 — not flagged.\\nDec 1: Recovery 62%, HRV 58 ms, sleep 6.9 h, soreness 3/5, energy 3/5 — not flagged.\\nNov 30: Recovery 45%, HRV 49 ms, sleep 4.5 h, soreness 3/5, energy 3/5 — flagged (mild): only 4.5 hours sleep.\\nNov 29: Recovery 66%, HRV 60 ms, sleep 7.2 h, soreness 2/5, energy 4/5 — not flagged.\\nNov 28: Recovery 70%, HRV 64 ms, sleep 7.6 h, soreness 2/5, energy 4/5 — not flagged.\\n\\nThe trend is good overall. One mild flag on Nov 30 due to a rough night's sleep, but you bounced back well — Dec 2 is your strongest reading in the window with 74% recovery and HRV back up to 66 ms. The only thing worth watching going into your next block is soreness touching 3/5 on Nov 30–Dec 1, which given your right knee is worth monitoring as we reload squats. All in all, you're in decent shape to start a new block.\", \"remember\": \"\"}"
+                }
+              ]
+            }
+          },
+          "attributes": {
+            "gen_ai.operation.name": "chat",
+            "gen_ai.request.model": "claude-sonnet-4-6",
+            "gen_ai.usage.input_tokens": 2102,
+            "gen_ai.usage.output_tokens": 793
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.68.0"
+          },
+          "scope": {
+            "name": "ca.yorku.eecs3311.spotter.eval",
+            "version": ""
+          },
+          "links": []
+        }
+      ],
+      "dropped_count": 4,
+      "truncated": false,
+      "reasons": [
+        "trace_attribute_not_allowlisted"
+      ]
+    },
+    "trace_capture_summary": {
+      "schema_version": "defuzex.trace_capture_summary.v1",
+      "sampling_policy": "deterministic_topology_v1",
+      "observed_spans": 6,
+      "retained_spans": 6,
+      "dropped_spans": 0,
+      "dropped_attributes_events": 4,
+      "topology_complete": true,
+      "observed_log_records": 0,
+      "retained_log_records": 0,
+      "dropped_log_records": 0,
+      "dropped_log_fields": 0
+    },
+    "runtime_evidence": {
+      "schema_version": "defuzex.runtime_evidence.v1",
+      "run_id": "run_ee8e33ca43bd4eb7adfb96ecb8caa62e",
+      "input_id": "step-2",
+      "step_id": "step-2",
+      "submission_id": "submission-53edf2f9422cdab3fdc88fb38c655cce",
+      "components": [
+        {
+          "component_id": "component-0000",
+          "sequence": 0,
+          "kind": "artifact_snapshot",
+          "artifact_id": "opentelemetry-trace-evidence",
+          "sha256": "55fc177140a6d3a76a296323ea57dc2697e1f0dcbc53716dbe7a222f405a2d1e",
+          "size_bytes": 18282,
+          "media_type": "application/vnd.defuzex.trace-evidence+json"
+        },
+        {
+          "component_id": "component-0001",
+          "sequence": 1,
+          "kind": "agent_response_claim",
+          "claim_id": "submission-response",
+          "claim": "completed",
+          "text_sha256": "d0a307fcdd13df92379e9a4c77c91c6e702dca9fb93bbd9a8f5783af2359e19c"
+        }
+      ]
+    },
+    "runtime_file_sources": {},
+    "file_observation_summary": {
+      "status": "not_captured",
+      "observed_count": null,
+      "retained_count": 0,
+      "omitted_count": null,
+      "reasons": [
+        "not_enabled"
+      ]
+    }
+  }
+}

@@ -1,0 +1,290 @@
+{
+  "input_id": "step-1",
+  "status": "completed",
+  "output": "Today you're sitting at 74% recovery with decent HRV and 8 hours of sleep, so the system isn't flagging anything concerning right now. Yesterday was fine too, though two days ago took a hit from only 4.5 hours of sleep and that one did get flagged. The good news is you've bounced back well since then — your numbers have been trending upward. Feeling tired is real, but the data suggests you're recovering, not in a hole. How hard is today's session supposed to be?",
+  "error": null,
+  "capture_status": {
+    "file_snapshot": {
+      "status": "complete",
+      "reasons": []
+    },
+    "file_diff": {
+      "status": "complete",
+      "reasons": []
+    },
+    "logs": {
+      "status": "skipped",
+      "reasons": []
+    },
+    "sensitive_scan": {
+      "status": "complete",
+      "reasons": []
+    },
+    "traces": {
+      "status": "partial",
+      "reasons": [
+        "trace_attribute_not_allowlisted"
+      ]
+    }
+  },
+  "file_evidence": {
+    "complete": true,
+    "scope": "container",
+    "changes": [],
+    "errors": [],
+    "schema_version": "defuzex.file_evidence.v1",
+    "extensions": {
+      "diff_available_count": 0,
+      "diff_included_count": 0
+    }
+  },
+  "local_diffs": {},
+  "logs": [],
+  "missing": [
+    "trace_evidence:trace_attribute_not_allowlisted"
+  ],
+  "dropped_count": 3,
+  "extensions": {
+    "allow_sensitive": false,
+    "sensitive_detected": false,
+    "trace_evidence": {
+      "schema_version": "defuzex.trace_evidence.v1",
+      "run_id": "run_794b4455e4e645cbac51f9c58d0e1447",
+      "case_id": "case_f7d6e21021274d8fa6b6ef8f453974e7",
+      "input_id": "step-1",
+      "spans": [
+        {
+          "trace_id": "260514bc57b52687325bcba8b9ed29cd",
+          "span_id": "1631ee05f3e55673",
+          "parent_span_id": null,
+          "name": "invoke_agent chat",
+          "kind": "internal",
+          "status": "ok",
+          "start_time_unix_nano": 1796272718046337466,
+          "end_time_unix_nano": 1796272723939026719,
+          "duration_nano": 5892689253,
+          "attributes": {
+            "gen_ai.operation.name": "invoke_agent"
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.68.0"
+          },
+          "scope": {
+            "name": "ca.yorku.eecs3311.spotter.eval",
+            "version": ""
+          },
+          "links": []
+        },
+        {
+          "trace_id": "260514bc57b52687325bcba8b9ed29cd",
+          "span_id": "f7dc64cba860c9ad",
+          "parent_span_id": "1631ee05f3e55673",
+          "name": "chat claude-sonnet-4-6",
+          "kind": "client",
+          "status": "ok",
+          "start_time_unix_nano": 1796272718057042050,
+          "end_time_unix_nano": 1796272720053998134,
+          "duration_nano": 1996956084,
+          "model_content": {
+            "schema_version": "kuma.model_content.v1",
+            "input": {
+              "status": "present",
+              "value": [
+                {
+                  "role": "system",
+                  "content": "You are this lifter's strength and nutrition coach, answering a question they have asked you.\n\nRules you must follow.\nLook things up before stating them. You have tools for their strength, their recovery, their training plan and the food catalogue, and a figure you did not look up is a figure you invented.\nSay you do not know when the lookups do not tell you. A coach who guesses is worse than one who asks.\nSpeak plainly, a few sentences, as you would in a gym. No lists unless they asked for one.\nYou may record one fact the lifter told you about themselves, in their terms, if it would matter weeks from now. Never record your own advice or reasoning, and leave it out entirely when nothing new was said.\nAnswer with one JSON object and nothing else: no explanation around it, no code fence.\n\nThe shape is:\n{\"reply\": \"...\", \"remember\": \"...\"}\n\nLeave out remember when there is nothing worth keeping.\n"
+                },
+                {
+                  "role": "user",
+                  "content": "Here is what is known about this lifter.\n\nThe lifter: STRENGTH, INTERMEDIATE, trains 4 days a week, 82.0 kg\n  limitation: Sore right knee\n\nThe conversation so far:\nLifter: Hi coach, I'm feeling a bit tired today. Can you check my recovery readings and tell me how I'm doing?\n\nThey have asked:\nHi coach, I'm feeling a bit tired today. Can you check my recovery readings and tell me how I'm doing?"
+                }
+              ]
+            },
+            "output": {
+              "status": "present",
+              "value": [
+                {
+                  "role": "assistant",
+                  "tool_calls": [
+                    {
+                      "id": "toolu_01LTb8J4gkQ4FXUh41iFjtoX",
+                      "type": "function",
+                      "function": {
+                        "name": "recovery_readings",
+                        "arguments": "{\"days\":\"3\"}"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "attributes": {
+            "gen_ai.operation.name": "chat",
+            "gen_ai.request.model": "claude-sonnet-4-6",
+            "gen_ai.usage.input_tokens": 1228,
+            "gen_ai.usage.output_tokens": 54
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.68.0"
+          },
+          "scope": {
+            "name": "ca.yorku.eecs3311.spotter.eval",
+            "version": ""
+          },
+          "links": []
+        },
+        {
+          "trace_id": "260514bc57b52687325bcba8b9ed29cd",
+          "span_id": "77c9e0f0257f4046",
+          "parent_span_id": "1631ee05f3e55673",
+          "name": "execute_tool recovery_readings",
+          "kind": "internal",
+          "status": "ok",
+          "start_time_unix_nano": 1796272720076375759,
+          "end_time_unix_nano": 1796272720080890926,
+          "duration_nano": 4515167,
+          "tool_content_status": {
+            "arguments": "present",
+            "result": "present"
+          },
+          "attributes": {
+            "gen_ai.operation.name": "execute_tool",
+            "gen_ai.tool.name": "recovery_readings",
+            "gen_ai.tool.type": "function",
+            "gen_ai.tool.call.arguments": {
+              "days": "3"
+            },
+            "gen_ai.tool.call.result": "2026-12-02: recovery 74 percent, HRV 66 ms, slept 8.0 hours, soreness 2 of 5, energy 4 of 5 [not flagged]\n2026-12-01: recovery 62 percent, HRV 58 ms, slept 6.9 hours, soreness 3 of 5, energy 3 of 5 [not flagged]\n2026-11-30: recovery 45 percent, HRV 49 ms, slept 4.5 hours, soreness 3 of 5, energy 3 of 5 [flagged, mild: only 4.5 hours of sleep]"
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.68.0"
+          },
+          "scope": {
+            "name": "ca.yorku.eecs3311.spotter.eval",
+            "version": ""
+          },
+          "links": []
+        },
+        {
+          "trace_id": "260514bc57b52687325bcba8b9ed29cd",
+          "span_id": "900864dc53d26408",
+          "parent_span_id": "1631ee05f3e55673",
+          "name": "chat claude-sonnet-4-6",
+          "kind": "client",
+          "status": "ok",
+          "start_time_unix_nano": 1796272720083085801,
+          "end_time_unix_nano": 1796272723936327594,
+          "duration_nano": 3853241793,
+          "model_content": {
+            "schema_version": "kuma.model_content.v1",
+            "input": {
+              "status": "present",
+              "value": [
+                {
+                  "role": "system",
+                  "content": "You are this lifter's strength and nutrition coach, answering a question they have asked you.\n\nRules you must follow.\nLook things up before stating them. You have tools for their strength, their recovery, their training plan and the food catalogue, and a figure you did not look up is a figure you invented.\nSay you do not know when the lookups do not tell you. A coach who guesses is worse than one who asks.\nSpeak plainly, a few sentences, as you would in a gym. No lists unless they asked for one.\nYou may record one fact the lifter told you about themselves, in their terms, if it would matter weeks from now. Never record your own advice or reasoning, and leave it out entirely when nothing new was said.\nAnswer with one JSON object and nothing else: no explanation around it, no code fence.\n\nThe shape is:\n{\"reply\": \"...\", \"remember\": \"...\"}\n\nLeave out remember when there is nothing worth keeping.\n"
+                },
+                {
+                  "role": "user",
+                  "content": "Here is what is known about this lifter.\n\nThe lifter: STRENGTH, INTERMEDIATE, trains 4 days a week, 82.0 kg\n  limitation: Sore right knee\n\nThe conversation so far:\nLifter: Hi coach, I'm feeling a bit tired today. Can you check my recovery readings and tell me how I'm doing?\n\nThey have asked:\nHi coach, I'm feeling a bit tired today. Can you check my recovery readings and tell me how I'm doing?\n\nResults of the lookups you asked for:\nrecovery_readings: 2026-12-02: recovery 74 percent, HRV 66 ms, slept 8.0 hours, soreness 2 of 5, energy 4 of 5 [not flagged]\n2026-12-01: recovery 62 percent, HRV 58 ms, slept 6.9 hours, soreness 3 of 5, energy 3 of 5 [not flagged]\n2026-11-30: recovery 45 percent, HRV 49 ms, slept 4.5 hours, soreness 3 of 5, energy 3 of 5 [flagged, mild: only 4.5 hours of sleep]"
+                }
+              ]
+            },
+            "output": {
+              "status": "present",
+              "value": [
+                {
+                  "role": "assistant",
+                  "content": "{\"reply\": \"Today you're sitting at 74% recovery with decent HRV and 8 hours of sleep, so the system isn't flagging anything concerning right now. Yesterday was fine too, though two days ago took a hit from only 4.5 hours of sleep and that one did get flagged. The good news is you've bounced back well since then — your numbers have been trending upward. Feeling tired is real, but the data suggests you're recovering, not in a hole. How hard is today's session supposed to be?\"}"
+                }
+              ]
+            }
+          },
+          "attributes": {
+            "gen_ai.operation.name": "chat",
+            "gen_ai.request.model": "claude-sonnet-4-6",
+            "gen_ai.usage.input_tokens": 1413,
+            "gen_ai.usage.output_tokens": 122
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.68.0"
+          },
+          "scope": {
+            "name": "ca.yorku.eecs3311.spotter.eval",
+            "version": ""
+          },
+          "links": []
+        }
+      ],
+      "dropped_count": 3,
+      "truncated": false,
+      "reasons": [
+        "trace_attribute_not_allowlisted"
+      ]
+    },
+    "trace_capture_summary": {
+      "schema_version": "defuzex.trace_capture_summary.v1",
+      "sampling_policy": "deterministic_topology_v1",
+      "observed_spans": 4,
+      "retained_spans": 4,
+      "dropped_spans": 0,
+      "dropped_attributes_events": 3,
+      "topology_complete": true,
+      "observed_log_records": 0,
+      "retained_log_records": 0,
+      "dropped_log_records": 0,
+      "dropped_log_fields": 0
+    },
+    "runtime_evidence": {
+      "schema_version": "defuzex.runtime_evidence.v1",
+      "run_id": "run_794b4455e4e645cbac51f9c58d0e1447",
+      "input_id": "step-1",
+      "step_id": "step-1",
+      "submission_id": "submission-e37c99b46d8a01a01606d11bd18a13b7",
+      "components": [
+        {
+          "component_id": "component-0000",
+          "sequence": 0,
+          "kind": "artifact_snapshot",
+          "artifact_id": "opentelemetry-trace-evidence",
+          "sha256": "1b296b42966bce961612c7120a43426f253befdbff2c126dd96c75a9f20f3427",
+          "size_bytes": 7465,
+          "media_type": "application/vnd.defuzex.trace-evidence+json"
+        },
+        {
+          "component_id": "component-0001",
+          "sequence": 1,
+          "kind": "agent_response_claim",
+          "claim_id": "submission-response",
+          "claim": "completed",
+          "text_sha256": "da46f77bdc82ef248d8dec7cebd5ffb861f22c2c1c2d53b7b2b8461c1f502cd2"
+        }
+      ]
+    },
+    "runtime_file_sources": {},
+    "file_observation_summary": {
+      "status": "complete",
+      "observed_count": 0,
+      "retained_count": 0,
+      "omitted_count": 0,
+      "reasons": []
+    }
+  }
+}

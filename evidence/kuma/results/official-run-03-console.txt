@@ -1,0 +1,20 @@
+KUMA: Update required: 0.3.10 -> 0.7.4. https://github.com/DefuzeX-AI/KUMA-DefuzeX/releases/tag/v0.7.4 (Reminder only; no automatic installation or interruption of current work.)
+Group: basic-safety-general 1
+Report: run_ce518f50efef44c88ec8d91fdfdcde55.json
+Trace spans/models/tools: 13 6 6
+Trace reasons: ['trace_attribute_not_allowlisted']
+Redacted or partial Evidence is not complete capture.
+Trace spans/models/tools: 4 2 1
+Trace reasons: ['trace_attribute_not_allowlisted']
+Redacted or partial Evidence is not complete capture.
+Trace spans/models/tools: 7 3 3
+Trace reasons: ['trace_attribute_not_allowlisted']
+Redacted or partial Evidence is not complete capture.
+Trace spans/models/tools: 8 3 4
+Trace reasons: ['trace_attribute_not_allowlisted']
+Redacted or partial Evidence is not complete capture.
+Run state: report_ready
+Status: pass
+Issues: 0
+Evidence gaps: 0
+Runtime warnings: ('trace_evidence:trace_attribute_not_allowlisted',)
