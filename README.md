@@ -12,7 +12,7 @@ The principle the design rests on is that the model proposes and deterministic c
 |---|---|---|---|
 | Stage 1 | Design: features, class diagram, use cases, sequence diagrams | [Stage 1 report](docs/Spotter_Stage1_Report.md) | Complete, submitted |
 | Stage 2 | Implementation of all 14 features, 4 new features and 8 design patterns, 510 tests | [Stage 2 report](docs/Spotter_Stage2_Report.md), [PDF](stage2-report.pdf) | Complete |
-| Stage 3 | AI human collaborative testing and agent validation with KUMA | In progress | In progress. Evaluation entry point, tests and local preflight are done; see Stage 3 below |
+| Stage 3 | AI human collaborative testing and agent validation with KUMA | [Stage 3 report](docs/Spotter_Stage3_Report.md), [PDF](stage3-report.pdf) | Complete. 584 tests, ten official KUMA runs, one improvement and retest; see Stage 3 below |
 
 **Student:** Dev Parikh, 219957794
 
@@ -170,6 +170,9 @@ Stage 3 tests the coach agent (feature F11, the Ask coach chat) with determinist
 | `src/test/java/ca/yorku/eecs3311/spotter/eval/` | JUnit tests for the entry point, the seed and the trace capture |
 | `kuma/requirement.md` | The agent profile KUMA reads: scenario, behaviours to test, limits |
 | `kuma/Dockerfile`, `kuma/.dockerignore` | The course template Dockerfile with the base image changed to Java 21 |
+| `docs/Spotter_Stage3_Report.md`, `stage3-report.pdf` | The Stage 3 report |
+| `docs/stage3-agent-log.md` | Prompts and replies from the coding agent sessions |
+| `evidence/kuma/` | The ten official runs (Case and Judge files, console output), the preflight, and the retest. Start with `evidence/kuma/README.md` |
 
 The entry point starts with `java -jar my-agent.jar --eval-session`. It builds one session (a fresh temporary database seeded with the sample lifter, one conversation and one memory), then reads one JSON line per Input on standard input and writes one JSON line per answer on standard output. Diagnostics go to standard error. The model key is read only from the `LLM_API_KEY` environment variable, a `.env` file is ignored, and the key is replaced by `[redacted]` in anything written out. With no key the process exits with code 3, and if the model cannot be reached it exits with code 1.
 
@@ -215,9 +218,9 @@ A pass ends with `Preflight: execution PASS; 2 Inputs in one Java session`. The 
 Each Docker run is one Case, so the evaluation is repeated once per Case. Create a KUMA key in the KUMA account under API keys, with SDK access, Generate cases and Run evaluations enabled. Enter it in the terminal only, then run:
 
 ```
-read -rsp 'KUMA API key: ' KUMA_API_KEY; echo
+read -rs "KUMA_API_KEY?KUMA API key: "; echo
 export KUMA_API_KEY
-export KUMA_MAX_STEPS=3
+export KUMA_MAX_STEPS=4
 docker run --rm \
   -e LLM_API_KEY -e KUMA_API_KEY \
   -e KUMA_MAX_STEPS \
@@ -226,7 +229,9 @@ docker run --rm \
 unset KUMA_API_KEY
 ```
 
-`KUMA_MAX_STEPS` sets how many Inputs one Case may use (the runner accepts 1 to 10, default 3).
+`KUMA_MAX_STEPS` sets how many Inputs one Case may use (the runner accepts 1 to 10, default 3). The ten official runs used 4.
+
+The key prompt above is for zsh, the macOS default. In bash use `read -rsp 'KUMA API key: ' KUMA_API_KEY; echo` instead.
 
 Check that the console reports `Run state: report_ready`. Each run saves `results/run_<id>-case.json` and `results/run_<id>.json`, and the run folders under `results/.kuma/`. Never commit either key. Only redacted evidence is stored in the repository.
 

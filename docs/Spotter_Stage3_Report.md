@@ -4,7 +4,7 @@ EECS 3311 Software Design, Fall 2026. Student: Dev Parikh, 219957794.
 
 Repository: https://github.com/devparikh28/EECS-3311-Project--Spotter
 
-> DRAFT. Sections 1 to 5 are written. Still to fill: the commit hash and the Java and Maven versions (section 1.2).
+> DRAFT. Sections 1 to 5 are written. Still to do: tag the final commit `stage3-final` and export the PDF.
 
 ---
 
@@ -27,11 +27,11 @@ The design principle is that the model proposes and deterministic code disposes:
 
 | Item | Value |
 |---|---|
-| Git commit evaluated | TO COMPLETE (final commit hash before the ten runs) |
+| Git commit evaluated | `b2278a3` for the ten official runs. The improvement in section 5 is commit `888c46e`. The final submitted version is the commit tagged `stage3-final` |
 | Branch | master |
 | Model tiers | Fast: claude-haiku-4-5-20251001. Reasoning: claude-sonnet-4-6 (the coach chat uses the reasoning tier) |
-| Java | TO COMPLETE (output of `java -version` on the Mac) |
-| Maven | TO COMPLETE (output of `mvn -v`) |
+| Java | OpenJDK Temurin 21.0.9+10 (LTS), the Java on the command line, used to run the jar and the course image build |
+| Maven | Apache Maven 3.10.0. Maven itself runs on Homebrew OpenJDK 27.0.1 and compiles for Java 21 (`maven.compiler.release` 21) |
 | Docker | 29.10.1 |
 | KUMA runner | `kuma-defuzex[otlp]==0.3.10` inside the course Docker image |
 
