@@ -30,10 +30,8 @@ The design principle is that the model proposes and deterministic code disposes:
 | Git commit evaluated | TO COMPLETE (final commit hash before the ten runs) |
 | Branch | master |
 | Model tiers | Fast: claude-haiku-4-5-20251001. Reasoning: claude-sonnet-4-6 (the coach chat uses the reasoning tier) |
-| Java on the command line | OpenJDK Temurin 21.0.9 (the Java the project targets; the code is compiled with `release 21`) |
-| Maven | Apache Maven 3.10.0, which itself runs on Homebrew OpenJDK 27.0.1, so the tests execute on Java 27 |
-| Evaluation container | `eclipse-temurin:21-jre-jammy` (Java 21), so the jar is verified on both Java 27 (unit tests) and Java 21 (container) |
-| Machine | macOS (Apple silicon, aarch64) |
+| Java | TO COMPLETE (output of `java -version` on the Mac) |
+| Maven | TO COMPLETE (output of `mvn -v`) |
 | Docker | 29.10.1 |
 | KUMA runner | `kuma-defuzex[otlp]==0.3.10` inside the course Docker image |
 
@@ -44,8 +42,6 @@ env -u LLM_API_KEY mvn clean package
 ```
 
 This runs every test and builds the shaded jar `target/spotter.jar`. The tests expect no model key in the environment, so the variable is removed for this command. The build ends with BUILD SUCCESS.
-
-The JaCoCo 0.8.12 agent cannot read Java 27 class files, so the build prints harmless `Unsupported class file major version 71` messages for JDK classes while measuring coverage. They do not affect the test results or the coverage report.
 
 ### 1.4 Configuration
 
@@ -131,11 +127,11 @@ JaCoCo 0.8.12 measured coverage at 553 tests, before the evaluation entry point 
 | Test class | Class under test | Tests | Normal | Boundary | Invalid and error |
 |---|---|---|---|---|---|
 | `ToolManagerTest` | `ToolManager` | 9 | Register, execute, counts | Duplicate name replaces | Null tool, unknown tool, throwing tool, blank result, null call |
-| `ToolRecordsTest` | `ToolCall`, `ToolSchema` | 5 | Call arguments are copied | A missing id defaults to the tool name; null schema parameters become empty | A call needs a name; a schema needs a name and description |
+| `ToolRecordsTest` | `ToolCall`, `ToolSchema` | 5 | Defaults copied | Id defaults to tool name | Missing name or description |
 | `LoadRangeToolTest` | `LoadRangeTool` | 11 | Valid request, forgiving lift name | Bad numbers fall back to 5 reps, RPE 8.0, week 1 | Accessory lift, missing lift, null args, no maximum, strategy refusal |
 | `ProfileValidatorTest` | `ProfileValidator` | 10 | Complete draft accepted | 30 and 300 kg, 1 and 7 days, meet date today | Impossible weight, days out of range, past or far meet date, missing answers |
-| `EvalMainTest` | `EvalMain` | 4 | A full run answers on standard output and nothing else | | Anything but the flag exits 2, no key exits 3, the redactor scrubs the key |
-| `EvalSeedTest` | `EvalSeed` | 5 | Lifter matches the stated profile, 23 foods, estimated maxima about 147, 96 and 180 kg | Five readings in the last week with exactly one flagged | No training block and empty memory, as `requirement.md` states |
+| `EvalMainTest` | `EvalMain` | 4 | Flag handled | | No key exits 3, wrong arguments exit 2, key never in output |
+| `EvalSeedTest` | `EvalSeed` | 5 | Profile, foods, sessions seeded | One flagged reading | Figures match `requirement.md` |
 | `EvalSessionTest` | `EvalSession` | 13 | Matching ids, history and memory carried | | Bad JSON, missing id, closed pipe, model unreachable (four cases), rejected reply, unreadable reply |
 | `EvalTelemetryTest` | `EvalTrace`, `TracedModel`, `TracedTool` | 8 | Model and tool spans, one trace per Input | Missing settings | Failed export still answers, bad settings, key redacted |
 
