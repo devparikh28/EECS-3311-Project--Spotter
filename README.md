@@ -172,9 +172,27 @@ Stage 3 tests the coach agent (feature F11, the Ask coach chat) with determinist
 | `kuma/Dockerfile`, `kuma/.dockerignore` | The course template Dockerfile with the base image changed to Java 21 |
 | `docs/Spotter_Stage3_Report.md`, `stage3-report.pdf` | The Stage 3 report |
 | `docs/stage3-agent-log.md` | Prompts and replies from the coding agent sessions |
-| `evidence/kuma/` | The ten official runs (Case and Judge files, console output), the preflight, and the retest. Start with `evidence/kuma/README.md` |
+| [`evidence/kuma/`](evidence/kuma/README.md) | The ten official runs (Case and Judge files, console output), the preflight, and the retest. Start with the index in `evidence/kuma/README.md` |
+| [`evidence/kuma/screenshots/`](evidence/kuma/screenshots) | Terminal screenshots of the ten official runs, `run-01.png` to `run-10.png` |
+| [`evidence/screenshots/`](evidence/screenshots) | Screenshots of the final test run (`tests.png`) and the preflight (`preflight.png`) |
 
 The entry point starts with `java -jar my-agent.jar --eval-session`. It builds one session (a fresh temporary database seeded with the sample lifter, one conversation and one memory), then reads one JSON line per Input on standard input and writes one JSON line per answer on standard output. Diagnostics go to standard error. The model key is read only from the `LLM_API_KEY` environment variable, a `.env` file is ignored, and the key is replaced by `[redacted]` in anything written out. With no key the process exits with code 3, and if the model cannot be reached it exits with code 1.
+
+### Stage 3 at a glance
+
+| What | Where |
+|---|---|
+| Report (PDF) | [stage3-report.pdf](stage3-report.pdf) |
+| Report (Markdown, same content) | [docs/Spotter_Stage3_Report.md](docs/Spotter_Stage3_Report.md) |
+| Coding agent prompts and replies | [docs/stage3-agent-log.md](docs/stage3-agent-log.md) |
+| Behavioural requirements BR-01 to BR-10 and the agent profile | [kuma/requirement.md](kuma/requirement.md) |
+| Ten official KUMA runs, index with Judge status | [evidence/kuma/README.md](evidence/kuma/README.md) |
+| Screenshots of the ten runs | [evidence/kuma/screenshots](evidence/kuma/screenshots) |
+| Test run and preflight screenshots | [evidence/screenshots](evidence/screenshots) |
+| Improvement and retest evidence | [evidence/kuma/retest](evidence/kuma/retest) |
+| Final version | git tag `stage3-final` |
+
+Result in one line: 584 deterministic tests with no failures, ten official KUMA runs (nine pass, one issue), and one improvement checked with a separate retest.
 
 ### Build and run the tests
 
