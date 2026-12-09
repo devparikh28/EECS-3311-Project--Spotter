@@ -84,6 +84,10 @@ Every Case starts from the same state, built by `EvalSeed` and described in `kum
 
 The first preflight (before trace capture) passed with two Inputs in one Java session. The second question ("How does my deadlift compare to that?") used the first answer, which shows the session keeps its state. The answers matched the seeded data (squat 147.1 kg, deadlift 179.6 kg, a gap of 32.5 kg). After trace capture was added, the second preflight reported 4 spans, 2 model observations and 1 tool observation per Input, with the model input and output and the tool arguments and result all present. The note `trace_attribute_not_allowlisted` remained; the kit documents it as the receiver dropping extra metadata. A search of the saved output for the key found no match.
 
+The saved preflight output is in `evidence/kuma/results/preflight-output.txt` and is shown below (`evidence/screenshots/preflight.png`).
+
+![Preflight output ending with Preflight: execution PASS; 2 Inputs in one Java session](../evidence/screenshots/preflight.png){width=100%}
+
 ---
 
 ## 2. Coding agent collaboration
@@ -154,14 +158,18 @@ env -u LLM_API_KEY mvn clean package
 | Measure | Result |
 |---|---|
 | Test classes | 55 |
-| Tests run | 583 |
+| Tests run | 584 |
 | Failures | 0 |
 | Errors | 0 |
 | Skipped | 0 |
-| Added in Stage 3 | 65 (35 for four existing classes with weak coverage, 30 for the evaluation entry point) |
+| Added in Stage 3 | 66 (35 for four existing classes with weak coverage, 30 for the evaluation entry point, 1 for the system prompt rule in section 5) |
 | Build | BUILD SUCCESS |
 
 Tests use JUnit 5, AssertJ and a stub `LLMClient` (`ScriptedLLMClient`), so none of them calls a real model or needs a key.
+
+The terminal output of the final build, with the command used, is saved as `evidence/screenshots/tests.png`.
+
+![Build output: Tests run 584, Failures 0, Errors 0, Skipped 0, BUILD SUCCESS](../evidence/screenshots/tests.png){width=100%}
 
 ### 3.2 Coverage
 
